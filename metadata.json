@@ -1,0 +1,5 @@
+{
+  "name": "Pine Script Architect",
+  "description": "A specialized AI assistant for generating TradingView Pine Script v6 indicators and strategies from natural language descriptions.",
+  "requestFramePermissions": []
+}

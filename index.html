@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pine Script Architect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --mil-bg: #2b2e33;
+        --mil-panel: #36393f;
+        --mil-dark: #1f2124;
+        --mil-border-light: #484c54;
+        --mil-border-dark: #1a1c1f;
+        --mil-accent: #658555; /* OD Green */
+        --mil-accent-hover: #7a9c69;
+        --mil-text-main: #d1d4dc;
+        --mil-text-muted: #8b8e96;
+        --mil-screen-bg: #121214;
+      }
+
+      body {
+        font-family: 'Chakra Petch', sans-serif;
+        background-color: var(--mil-bg);
+        background-image: radial-gradient(circle at 50% 50%, #32353a 0%, #25282c 100%);
+        color: var(--mil-text-main);
+        min-height: 100vh;
+      }
+
+      .font-mono {
+        font-family: 'JetBrains Mono', monospace;
+      }
+
+      /* --- Skeuomorphic Utilities --- */
+
+      /* Raised Panel (Chassis) */
+      .mil-panel {
+        background: linear-gradient(145deg, #3a3d44, #2f3237);
+        border: 1px solid #202225;
+        box-shadow: 
+          1px 1px 0px rgba(255, 255, 255, 0.05) inset,
+          -1px -1px 0px rgba(0, 0, 0, 0.3) inset,
+          5px 5px 10px rgba(0, 0, 0, 0.4);
+        border-radius: 4px;
+      }
+
+      /* Recessed Screen (Terminal/Input) */
+      .mil-inset {
+        background-color: var(--mil-screen-bg);
+        border-top: 2px solid #000;
+        border-left: 2px solid #000;
+        border-bottom: 1px solid #383b40;
+        border-right: 1px solid #383b40;
+        box-shadow: inset 3px 3px 10px rgba(0,0,0,0.7);
+        border-radius: 2px;
+      }
+
+      /* Physical Button */
+      .mil-btn {
+        background: linear-gradient(180deg, #464a52 0%, #32353a 100%);
+        border: 1px solid #1a1c1f;
+        border-top: 1px solid #555961;
+        box-shadow: 
+          0px 4px 6px rgba(0,0,0,0.4),
+          0px 1px 0px rgba(255,255,255,0.05) inset;
+        color: #e2e4e9;
+        text-shadow: 0px -1px 0px rgba(0,0,0,0.8);
+        transition: all 0.1s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 600;
+      }
+
+      .mil-btn:hover:not(:disabled) {
+        background: linear-gradient(180deg, #4f535c 0%, #3a3e44 100%);
+        color: #fff;
+      }
+
+      .mil-btn:active:not(:disabled) {
+        background: #2b2e33;
+        box-shadow: 
+          inset 0px 3px 6px rgba(0,0,0,0.5),
+          0px 1px 0px rgba(255,255,255,0.02);
+        border-top: 1px solid #1a1c1f;
+        transform: translateY(1px);
+      }
+      
+      .mil-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        filter: grayscale(0.5);
+      }
+
+      /* Primary Action Button (Accent) */
+      .mil-btn-primary {
+        background: linear-gradient(180deg, #5c754d 0%, #435738 100%); /* OD Green Gradient */
+        border-top: 1px solid #7a9466;
+        color: #f0fdf4;
+      }
+
+      .mil-btn-primary:hover:not(:disabled) {
+        background: linear-gradient(180deg, #6b875a 0%, #4e6341 100%);
+      }
+
+      .mil-btn-primary:active:not(:disabled) {
+        background: #3a4d31;
+        box-shadow: inset 0px 3px 6px rgba(0,0,0,0.6);
+      }
+
+      /* LED Indicator */
+      .led {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #3f3f3f;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
+        border: 1px solid #222;
+      }
+      .led.on {
+        background-color: #4ade80;
+        box-shadow: 0 0 6px #4ade80, inset 0 1px 2px rgba(255,255,255,0.4);
+        border: 1px solid #365e42;
+      }
+      .led.busy {
+        background-color: #fbbf24;
+        box-shadow: 0 0 6px #fbbf24, inset 0 1px 2px rgba(255,255,255,0.4);
+      }
+      .led.error {
+        background-color: #f87171;
+        box-shadow: 0 0 6px #f87171, inset 0 1px 2px rgba(255,255,255,0.4);
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+        background: #202225;
+      }
+      ::-webkit-scrollbar-track {
+        background: #15171a; 
+        box-shadow: inset 0 0 4px rgba(0,0,0,0.5);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #3f4249; 
+        border: 1px solid #555;
+        border-radius: 2px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #4f535c; 
+      }
+      
+      /* Utilities */
+      .text-etched {
+        text-shadow: 1px 1px 0px rgba(255,255,255,0.05), -1px -1px 0px rgba(0,0,0,0.5);
+      }
+      
+      .screw {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #1a1a1a, #444);
+        box-shadow: inset 1px 1px 2px rgba(255,255,255,0.1), 0 1px 1px rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .screw::after {
+        content: '';
+        width: 100%;
+        height: 2px;
+        background: #111;
+        transform: rotate(45deg);
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/"
+  }
+}
+</script>
+</head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
